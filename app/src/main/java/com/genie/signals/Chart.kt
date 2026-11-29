@@ -253,7 +253,11 @@ fun ChartScreen(spec: ChartSpec, onBack: () -> Unit) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = "Impossible de charger le graphique : vérifie ta connexion internet."
+            error = if (e is java.io.IOException) {
+                "Impossible de charger le graphique : vérifie ta connexion internet.\n(" + (e.message ?: "réseau") + ")"
+            } else {
+                "Erreur dans le graphique (" + e.javaClass.simpleName + ") : " + (e.message ?: "inconnue")
+            }
         }
     }
 
