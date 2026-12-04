@@ -203,6 +203,7 @@ class ZoneService : Service() {
         while (true) {
             try {
                 StructureLowAlerts.scan(this@ZoneService, ALL_MARKETS)
+                ScalpAlerts.run(this@ZoneService)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
