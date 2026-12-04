@@ -19,6 +19,33 @@ import androidx.core.content.ContextCompat
  */
 object StructureAlerts {
 
+    // D1 et H4 bougent lentement : on les recharge au plus une fois par heure
+    private val slow = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, StructureState>>()
+
+    private suspend fun slowState(m: Market, tf: Tf): StructureState? {
+        val k = m.code + "|" + tf.label
+        val now = System.currentTimeMillis()
+        val c = slow[k]
+        if (c != null && now - c.first < 3_600_000L) return c.second
+        return try {
+            val st = MarketStructure.analyze(tf.label, Deriv.candles(m.code, tf.seconds, 300))
+            slow[k] = Pair(now, st)
+            st
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            c?.second
+        }
+    }
+
+    /** Version rapide : H1 déjà calculé, D1 et H4 en cache. Met aussi à jour le filtre « Suivre la structure ». */
+    suspend fun fast(ctx: Context, m: Market, h1: StructureState) {
+        val d1 = slowState(m, Tf.D1) ?: return
+        val h4 = slowState(m, Tf.H4) ?: return
+        StructureFilter.store(ctx, m, d1, h4)
+        check(ctx, m, d1, h4, h1)
+    }
+
     fun check(ctx: Context, m: Market, d1: StructureState, h4: StructureState, h1: StructureState) {
         val al = MarketStructure.alignment(listOf(d1, h4, h1))
         val prefs = ctx.getSharedPreferences("genie", Context.MODE_PRIVATE)
