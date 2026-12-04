@@ -26,6 +26,8 @@ object StructureLowAlerts {
                 val m15 = MarketStructure.analyze("M15", Deriv.candles(m.code, Tf.M15.seconds, 300))
                 val m5 = MarketStructure.analyze("M5", Deriv.candles(m.code, Tf.M5.seconds, 300))
                 check(ctx, m, h1, m15, m5)
+                // D1 · H4 · H1 : même rythme (5 minutes) grâce au H1 déjà chargé
+                StructureAlerts.fast(ctx, m, h1)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -60,10 +62,17 @@ object StructureLowAlerts {
             nm.createNotificationChannel(ch)
         }
         val up = al > 0
+        val sf = ctx.getSharedPreferences("genie", Context.MODE_PRIVATE).getInt("sf_" + m.code, 99)
+        val note = when {
+            sf == 99 -> ""
+            sf == 0 -> "\nD1 et H4 ne sont pas alignés : prudence."
+            (sf > 0) != up -> "\nRepli contre la structure de fond (D1 + H4 " + (if (sf > 0) "haussiers" else "baissiers") + ") : prudence."
+            else -> "\nDans le sens de la structure de fond (D1 + H4)."
+        }
         val title = "Structure alignée · " + m.name
         val text = "H1, M15 et M5 sont tous " + (if (up) "haussiers (HH + HL)" else "baissiers (LH + LL)")
         val big = text + "\nCherche une entrée dans le sens " + (if (up) "de l'achat" else "de la vente") +
-            " sur M15 / M5 (confirmation de l'entrée)."
+            " sur M15 / M5 (confirmation de l'entrée)." + note
         val open = PendingIntent.getActivity(
             ctx, 0, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
