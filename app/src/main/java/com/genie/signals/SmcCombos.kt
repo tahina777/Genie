@@ -25,7 +25,7 @@ object SmcCombos {
 
     private const val SL_LOOKBACK = 10
 
-    private class Brk(val idx: Int, val dir: Direction, val kind: String)
+    internal class Brk(val idx: Int, val dir: Direction, val kind: String)
 
     private class Lvl(val idx: Int, val price: Double) {
         var broken = false
@@ -34,7 +34,7 @@ object SmcCombos {
     class SmcMatch(val dir: Direction, val reasons: List<String>)
 
     /** Cassures de structure sur des fractales de 3 bougies : BOS (continuation) ou CHoCH (changement). */
-    private fun breaks(c: List<Candle>): List<Brk> {
+    internal fun breaks(c: List<Candle>): List<Brk> {
         val n = c.size
         val w = 3
         val res = ArrayList<Brk>()
@@ -70,7 +70,7 @@ object SmcCombos {
     }
 
     /** Balayage de liquidité dans un sens sur les `within` dernières bougies : mèche au-delà des 10 précédentes, clôture en retrait. */
-    private fun swept(c: List<Candle>, dir: Direction, within: Int): Boolean {
+    internal fun swept(c: List<Candle>, dir: Direction, within: Int): Boolean {
         val n = c.size
         for (k in max(11, n - within) until n) {
             var refLow = Double.MAX_VALUE
