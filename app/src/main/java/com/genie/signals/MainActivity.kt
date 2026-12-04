@@ -228,6 +228,8 @@ fun GenieApp(vm: MainVm) {
     var alerts by remember { mutableStateOf(Alerts.isOn(ctx)) }
     var zonesOn by remember { mutableStateOf(ZoneAlerts.isOn(ctx)) }
     var followStructure by remember { mutableStateOf(StructureFilter.isOn(ctx)) }
+    var scalpOn by remember { mutableStateOf(ScalpAlerts.isOn(ctx)) }
+    var scalpSynth by remember { mutableStateOf(ScalpAlerts.synthOn(ctx)) }
     var screen by remember { mutableStateOf(0) }
     var chart by remember { mutableStateOf<ChartSpec?>(null) }
     var showFar by remember { mutableStateOf(false) }
@@ -483,6 +485,37 @@ fun GenieApp(vm: MainVm) {
                                 followStructure = on
                             }
                         )
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Scalping M5 (sens H1 + M15, zone, sweep/CHoCH, confirmation)",
+                            fontSize = 12.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = scalpOn,
+                            onCheckedChange = { on ->
+                                ScalpAlerts.setOn(ctx, on)
+                                scalpOn = on
+                            }
+                        )
+                    }
+                    if (scalpOn) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Scalping aussi sur Boom, Crash et Volatility",
+                                fontSize = 12.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Switch(
+                                checked = scalpSynth,
+                                onCheckedChange = { on ->
+                                    ScalpAlerts.setSynth(ctx, on)
+                                    scalpSynth = on
+                                }
+                            )
+                        }
                     }
 
                     LazyColumn(
